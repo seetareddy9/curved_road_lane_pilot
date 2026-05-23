@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Curved Road Lane Pilot Demo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="sim-panel" aria-label="Curved road lane pilot simulation">
+        <div class="topbar">
+          <div>
+            <p class="eyebrow">Lane centering + lane change only</p>
+            <h1>Curved Road Pilot</h1>
+          </div>
+          <div class="status-strip">
+            <span id="modeBadge">Lane centering</span>
+            <span id="phaseBadge">Tracking curve</span>
+          </div>
+        </div>
+        <canvas id="scene" width="1280" height="720" aria-label="Animated curved road lane-control scene"></canvas>
+      </section>
+
+      <aside class="control-panel" aria-label="Controls and telemetry">
+        <section class="panel-section scenario-section">
+          <div class="section-head">
+            <h2>Scenario Walkthrough</h2>
+            <span id="scenarioStep">1 / 4</span>
+          </div>
+          <article class="scenario-card">
+            <p class="scenario-kicker" id="scenarioKind">Lane centering</p>
+            <h3 id="scenarioName">Hold center through a bend</h3>
+            <p id="scenarioDescription">
+              Ego follows the middle lane on a curved road. The planner creates a lane-center
+              reference and the controller tracks it smoothly.
+            </p>
+            <div class="scenario-insight">
+              <span>Planner question</span>
+              <strong id="scenarioQuestion">What lateral offset keeps the vehicle centered as curvature changes?</strong>
+            </div>
+            <div class="scenario-insight">
+              <span>Watch</span>
+              <strong id="scenarioWatch">Cyan reference path, green controller rollout, and lane-error telemetry.</strong>
+            </div>
+          </article>
+          <div class="walkthrough-controls">
+            <button id="prevScenario" type="button">Previous</button>
+            <button id="nextScenario" type="button">Next</button>
+          </div>
+          <div class="scenario-dots" aria-label="Scenario steps">
+            <button class="scenario-btn active" data-scenario="centerLeftCurve" type="button" aria-label="Step 1"></button>
+            <button class="scenario-btn" data-scenario="rightChange" type="button" aria-label="Step 2"></button>
+            <button class="scenario-btn" data-scenario="leftChangeSCurve" type="button" aria-label="Step 3"></button>
+            <button class="scenario-btn" data-scenario="stabilize" type="button" aria-label="Step 4"></button>
+          </div>
+        </section>
+
+        <section class="panel-section controls-grid">
+          <button id="pauseBtn" type="button">Pause</button>
+          <button id="resetBtn" type="button">Reset</button>
+          <button id="leftBtn" type="button">Left lane</button>
+          <button id="rightBtn" type="button">Right lane</button>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>Driver Setpoints</h2>
+            <span id="setSpeedValue">24 m/s</span>
+          </div>
+          <label class="control-row">
+            Speed
+            <input id="speedSlider" type="range" min="12" max="34" value="24" step="1" />
+          </label>
+          <label class="control-row">
+            Curve strength
+            <input id="curveSlider" type="range" min="0.4" max="1.4" value="1" step="0.05" />
+          </label>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>Planner Output</h2>
+            <span id="bestCost">cost 0</span>
+          </div>
+          <div id="decisionList" class="decision-list"></div>
+        </section>
+
+        <section class="panel-section">
+          <h2>Tracking Cost</h2>
+          <div id="costBreakdown" class="cost-breakdown"></div>
+        </section>
+
+        <section class="panel-section telemetry">
+          <h2>Telemetry</h2>
+          <div class="metric"><span>Ego speed</span><strong id="egoSpeed">0</strong></div>
+          <div class="metric"><span>Lane error</span><strong id="laneError">0</strong></div>
+          <div class="metric"><span>Road curvature</span><strong id="curvature">0</strong></div>
+          <div class="metric"><span>Target lane</span><strong id="targetLane">0</strong></div>
+          <div class="metric"><span>Controller command</span><strong id="mpcCmd">0</strong></div>
+        </section>
+
+        <section class="panel-section notes">
+          <h2>Algorithm Notes</h2>
+          <p>
+            The planner works in Frenet coordinates on a curved centerline. It generates a smooth
+            lateral offset profile for lane centering or lane change.
+          </p>
+          <p>
+            The controller is a receding-horizon tracker that chooses lateral acceleration and a
+            small speed correction to keep the vehicle on the selected curved-road reference.
+          </p>
+        </section>
+      </aside>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
